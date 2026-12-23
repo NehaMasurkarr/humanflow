@@ -49,6 +49,7 @@ def test_annual_release():
     assert trained["summary"]["holdouts"] == 1085
     assert trained["summary"]["forecasts"] == 217
     with TestClient(app) as client:
+        assert client.get("/v1/ml/economies").json() == sorted(release["countries"])
         country = client.get("/v1/ml/annual?iso3=IND").json()
         assert country["forecast"] == release["countries"]["IND"]["forecast"]
         assert country["history"][-1]["year"] == expected["cutoff"]

@@ -194,6 +194,15 @@ def annual_results():
     return json.loads((Path(__file__).parents[1] / "assets/annual.json").read_text())
 
 
+@router.get("/economies")
+def economies() -> list[str]:
+    """Annual coverage is independent of the active bilateral database."""
+    try:
+        return sorted(annual_results()["countries"])
+    except (OSError, ValueError, KeyError) as exc:
+        raise HTTPException(503, "Annual forecasts unavailable") from exc
+
+
 @router.get("/annual")
 def annual(iso3: Annotated[str, Query(pattern="^[A-Z]{3}$")]):
     try:

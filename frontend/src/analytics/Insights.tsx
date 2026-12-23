@@ -26,7 +26,12 @@ interface Annual {
     prediction: number
     flagged: boolean
   }[]
-  summary: { cutoff: number; test_years: number[]; metrics: Record<string, Metric>; selected: { threshold: number } }
+  summary: {
+    cutoff: number
+    test_years: number[]
+    metrics: Record<string, Metric>
+    selected: { threshold: number }
+  }
   source: string
 }
 
@@ -37,8 +42,11 @@ function AnnualForecast({
   entities: Geography[]
   initial: string | null
 }) {
-  const [id, setId] = useState(initial ?? '')
-  const code = entities.find((g) => g.id === id)?.iso3
+  const { data: codes, error: catalogError } = useResource<string[]>('/api/v1/ml/economies')
+  const names = new Map(entities.map((g) => [g.iso3, g.name]))
+  const [code, setCode] = useState(
+    () => entities.find((g) => g.id === initial)?.iso3 ?? '',
+  )
   const { data, error, loading } = useResource<Annual>(
     code ? '/api/v1/ml/annual?iso3=' + code : null,
   )
@@ -51,17 +59,16 @@ function AnnualForecast({
       </p>
       <label className="analytics-field">
         Forecast economy
-        <select value={id} onChange={(e) => setId(e.target.value)}>
+        <select value={code} onChange={(e) => setCode(e.target.value)}>
           <option value="">Choose an economy</option>
-          {entities
-            .filter((g) => g.iso3)
-            .map((g) => (
-              <option key={g.id} value={g.id}>
-                {g.name}
-              </option>
-            ))}
+          {codes?.map((iso) => (
+            <option key={iso} value={iso}>
+              {names.get(iso) ?? iso}
+            </option>
+          ))}
         </select>
       </label>
+      {catalogError && <p role="alert">{catalogError}</p>}
       {loading && <p role="status">Loading forecast…</p>}
       {error && <p role="alert">Annual estimate unavailable. {error}</p>}
       {data && (
@@ -116,10 +123,12 @@ export function Insights({
 }) {
   const [flagged, setFlagged] = useState(false)
   const global = params.get('mode') === 'global'
+  const [offset, setOffset] = useState(0)
   const { data, error, loading } = useResource<{
+    limit: number
     items: Change[]
     total: number
-  }>(`/api/v1/ml/anomalies?${params}&only_flagged=${flagged}`)
+  }>(`/api/v1/ml/anomalies?${params}&only_flagged=${flagged}&offset=${offset}`)
   return (
     <>
       {global && (
@@ -139,7 +148,10 @@ export function Insights({
             <input
               type="checkbox"
               checked={flagged}
-              onChange={(e) => setFlagged(e.target.checked)}
+              onChange={(e) => {
+                setOffset(0)
+                setFlagged(e.target.checked)
+              }}
             />{' '}
             Flagged only
           </label>
@@ -157,6 +169,15 @@ export function Insights({
             ? `Showing ${data.items.length} of ${formatNumber(data.total)} comparisons`
             : 'No matching comparisons.'}
         </p>
+      )}
+      {data && data.total > data.limit && (
+        <div className="analytics-pagination">
+          <button aria-label="Previous comparisons" disabled={!offset}
+            onClick={() => setOffset(offset - data.limit)}>←</button>
+          <span aria-live="polite">{offset + 1}–{offset + data.items.length} of {formatNumber(data.total)}</span>
+          <button aria-label="Next comparisons" disabled={offset + data.limit >= data.total}
+            onClick={() => setOffset(offset + data.limit)}>→</button>
+        </div>
       )}
       {data?.items.map((row) => (
         <details key={row.origin_id + row.destination_id}>
