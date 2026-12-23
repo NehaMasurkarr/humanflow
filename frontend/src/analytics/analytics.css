@@ -270,3 +270,34 @@
     min-height: 40px;
   }
 }
+
+.analytics-tabs {
+  flex-wrap: wrap;
+}
+.model-view {
+  color: #b2cbdc;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.model-view h3 {
+  margin: 18px 0 6px;
+  color: #e3f4ff;
+}
+.model-view p, .model-view details {
+  margin: 8px 0;
+}
+.model-view button, .model-view input {
+  background: #101e2b;
+  color: #9be3ff;
+  padding: 9px;
+  border: 1px solid #7198ae55;
+  border-radius: 6px;
+  max-width: 100%;
+}
+.model-view button:hover {
+  background: #203b4d;
+}
+.model-view strong {
+  color: #fad38a;
+}

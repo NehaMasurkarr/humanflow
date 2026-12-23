@@ -8,7 +8,13 @@ export type AnalysisKind =
   | 'distribution'
   | 'net'
   | 'economics'
-export type Tab = 'trends' | 'rankings' | 'comparisons' | 'economics'
+export type Tab =
+  | 'insights'
+  | 'ask'
+  | 'trends'
+  | 'rankings'
+  | 'comparisons'
+  | 'economics'
 export interface Indicator {
   code: string
   name: string

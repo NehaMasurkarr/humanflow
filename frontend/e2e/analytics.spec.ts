@@ -141,3 +141,25 @@ test('globe route selection, mode switching, ACS net coverage and state economic
   await expect(drawer.locator('.recharts-scatter')).toHaveCount(0)
   await drawer.getByRole('button', { name: 'Close analytics' }).click()
 })
+
+test('forecast, assistant evidence and corridor drill-down', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto('/', { waitUntil: 'networkidle' })
+  const drawer = await openAnalytics(page, isMobile)
+  await drawer.getByRole('tab', { name: 'Ask' }).click()
+  await drawer.getByLabel('Migration question').fill('Top 3 corridors')
+  await drawer.getByRole('button', { name: 'Ask question' }).click()
+  await expect(drawer.getByText(/leads with/)).toBeVisible()
+  await drawer.getByText(/Evidence ·/).click()
+  await expect(drawer.getByRole('link', { name: /UN DESA/ })).toBeVisible()
+  await drawer.getByRole('tab', { name: 'Models' }).click()
+  await drawer.getByLabel('Forecast economy').selectOption({ index: 1 })
+  await expect(drawer.getByText(/2025 projection/)).toBeVisible()
+  await drawer.getByText(/Backtest and potential/).click()
+  await expect(drawer.getByText(/persistence ·/)).toBeVisible()
+  await drawer.locator('summary').filter({ hasText: '→' }).first().click()
+  await drawer.getByRole('button', { name: 'View corridor on globe' }).click()
+  await expect(drawer).toHaveCount(0)
+})

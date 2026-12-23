@@ -1,3 +1,4 @@
+import { Assistant, Insights } from './Insights'
 import { useEffect, useRef, useState } from 'react'
 import { useResource, formatNumber, unitLabel } from '../lib/api'
 import type { Corridor, Dataset, Geography } from '../lib/types'
@@ -13,6 +14,8 @@ interface Props {
   destination: string
   minimum: number
   selected?: Corridor
+  heatScope?: { id: string; direction: 'incoming' | 'outgoing' }
+  onRoute?: (from: string, to: string) => void
   entities: Geography[]
   onClose: () => void
   onYearChange: (year: number) => void
@@ -22,6 +25,8 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'rankings', label: 'Rankings' },
   { id: 'comparisons', label: 'Comparisons' },
   { id: 'economics', label: 'Economics' },
+  { id: 'insights', label: 'Models' },
+  { id: 'ask', label: 'Ask' },
 ]
 
 export default function AnalyticsDrawer({
@@ -32,6 +37,8 @@ export default function AnalyticsDrawer({
   destination,
   minimum,
   selected,
+  heatScope,
+  onRoute,
   entities,
   onClose,
   onYearChange,
@@ -66,8 +73,10 @@ export default function AnalyticsDrawer({
     revision,
   )
   const indicator = indicators.data?.find((item) => item.code === indicatorId)
-  const kind: AnalysisKind =
-    tab === 'rankings'
+  const extra = tab === 'insights' || tab === 'ask'
+  const kind: AnalysisKind = extra
+    ? 'trends'
+    : tab === 'rankings'
       ? ranking === 'corridors'
         ? 'corridors'
         : ranking === 'distribution'
@@ -101,6 +110,13 @@ export default function AnalyticsDrawer({
   if (scopeOrigin) params.set('origin_id', scopeOrigin)
   if (scopeDestination) params.set('destination_id', scopeDestination)
   if (isComparison) ids.forEach((id) => params.append('geography_ids', id))
+  const modelParams = new URLSearchParams(params)
+  for (const key of ['side', 'indicator', 'limit']) modelParams.delete(key)
+  if (heatScope)
+    modelParams.set(
+      heatScope.direction === 'incoming' ? 'destination_id' : 'origin_id',
+      heatScope.id,
+    )
   const key = `${kind}?${params}`
   const offset = pagination.key === key ? pagination.offset : 0
   params.set('offset', String(offset))
@@ -123,7 +139,7 @@ export default function AnalyticsDrawer({
       unavailable = `No ${indicator.name} observations at the exact ${year} migration reference year. Select 2015, 2020, or 2024 on the globe timeline; no nearest-year values are substituted.`
   }
   const result = useResource<AnalyticsPage>(
-    unavailable || (kind === 'economics' && !indicator)
+    extra || unavailable || (kind === 'economics' && !indicator)
       ? null
       : `/api/v1/analytics/${kind}?${params}`,
     revision,
@@ -259,6 +275,29 @@ export default function AnalyticsDrawer({
               Follow selected corridor: {selected.origin.name} →{' '}
               {selected.destination.name}
             </label>
+          )}
+          {extra && (
+            <div className="model-view" key={modelParams.toString()}>
+              <p>
+                {['origin_id', 'destination_id']
+                  .map(
+                    (k) =>
+                      entities.find((g) => g.id === modelParams.get(k))?.name ??
+                      'All',
+                  )
+                  .join(' → ')}{' '}
+                · Minimum {formatNumber(minimum)}
+              </p>
+              {tab === 'ask' ? (
+                <Assistant params={modelParams} />
+              ) : (
+                <Insights
+                  params={modelParams}
+                  entities={entities}
+                  onRoute={onRoute}
+                />
+              )}
+            </div>
           )}
           {tab === 'rankings' && (
             <label className="analytics-field">

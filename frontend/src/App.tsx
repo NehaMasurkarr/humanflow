@@ -152,6 +152,7 @@ export default function App() {
   }
   const changeDataset = (id: string, nextMode: Mode = mode) => {
     const next = catalog.data?.find((d) => d.id === id)
+    setHeatSelected(null)
     setMode(nextMode)
     setDatasetId(id)
     setYear(next?.periods[0]?.year_end ?? 2024)
@@ -692,7 +693,23 @@ export default function App() {
             origin={origin}
             destination={destination}
             minimum={minimum}
-            selected={selected}
+            selected={viewLayer === 'arcs' ? selected : undefined}
+            heatScope={
+              viewLayer === 'heatmap' && heatSelected
+                ? {
+                    id: heatSelected,
+                    direction: heatDirection,
+                  }
+                : undefined
+            }
+            onRoute={(from, to) => {
+              clearSelection()
+              setOrigin(from)
+              setDestination(to)
+              setSearch('')
+              setViewLayer('arcs')
+              closeAnalytics()
+            }}
             entities={entities}
             onClose={closeAnalytics}
             onYearChange={(nextYear) => {

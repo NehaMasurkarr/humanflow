@@ -159,3 +159,24 @@ test('heatmap source, reference period, direction, and geographic filters remain
     page.getByRole('checkbox', { name: /Show unavailable/ }),
   ).not.toBeChecked()
 })
+
+test('heatmap geography scopes models and questions', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto('/', { waitUntil: 'networkidle' })
+  await filters(page, isMobile)
+  await page.getByRole('button', { name: 'Heatmap', exact: true }).click()
+  await closeFilters(page, isMobile)
+  await controls(page, isMobile)
+  await page.getByText(/View geographic values/).click()
+  const location = page.locator('.heatmap-values button').first()
+  const name = await location.innerText()
+  await location.click()
+  await page.getByRole('button', { name: 'Analytics', exact: true }).click()
+  const drawer = page.getByRole('region', { name: 'Migration analytics' })
+  for (const tab of ['Models', 'Ask']) {
+    await drawer.getByRole('tab', { name: tab }).click()
+    await expect(drawer.locator('.model-view')).toContainText('All → ' + name)
+  }
+})
