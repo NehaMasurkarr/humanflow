@@ -190,3 +190,26 @@ def series_report(filters: Filters, repository: Repository):
         evaluation=evaluation,
         note=payload["policy"],
     )
+
+
+@lru_cache(maxsize=1)
+def annual_results():
+    return json.loads((Path(__file__).parents[1] / "assets/annual.json").read_text())
+
+
+@router.get("/annual")
+def annual(iso3: Annotated[str, Query(pattern="^[A-Z]{3}$")]):
+    try:
+        results = annual_results()
+        country = results["countries"].get(iso3)
+        if not country:
+            raise HTTPException(404, "No annual WDI history for this economy")
+        return dict(
+            iso3=iso3,
+            **country,
+            summary=results["summary"],
+            target_year=2025,
+            source="https://data.worldbank.org/indicator/SM.POP.NETM",
+        )
+    except (OSError, ValueError, KeyError) as exc:
+        raise HTTPException(503, "Annual forecasts unavailable") from exc

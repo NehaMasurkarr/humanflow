@@ -1,0 +1,25 @@
+{
+  "sha256": "39d42a5b88a12fa99ad104bcc0f1d67c73fb4fb33cfcffd56840336b8ac05b73",
+  "sources": {
+    "gdp": {
+      "sha256": "a2810357848defc793a229f05452c823f25af92aba15e9e9b881b28c9bb98e91",
+      "updated": "2026-12-16",
+      "url": "https://api.worldbank.org/v2/country/all/indicator/NY.GDP.PCAP.CD?format=json&date=1990:2024&per_page=20000&source=2"
+    },
+    "net": {
+      "sha256": "68358e0cf20b629e4b1e3a7a56858cf70f229e63d0e3c652b62efe1c15c40896",
+      "updated": "2026-12-16",
+      "url": "https://api.worldbank.org/v2/country/all/indicator/SM.POP.NETM?format=json&date=1990:2024&per_page=20000&source=2"
+    },
+    "population": {
+      "sha256": "991f8beb844373bc59f7d94f9e32a4867ce2de05aad6e49777ed9782f1a4e66f",
+      "updated": "2026-12-16",
+      "url": "https://api.worldbank.org/v2/country/all/indicator/SP.POP.TOTL?format=json&date=1990:2024&per_page=20000&source=2"
+    },
+    "unemployment": {
+      "sha256": "d9eec3b6095703b10ef19bc7c98b88c7417ed062ba79ef300fc819dc6520ef98",
+      "updated": "2026-12-16",
+      "url": "https://api.worldbank.org/v2/country/all/indicator/SL.UEM.TOTL.ZS?format=json&date=1990:2024&per_page=20000&source=2"
+    }
+  }
+}

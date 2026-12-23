@@ -1,0 +1,60 @@
+import json
+from pathlib import Path
+
+import pandas as pd
+
+from pipelines.sources import digest, raw_path, read_json, retrieve, write_json
+
+DATA = Path(__file__).resolve().parents[1] / "data"
+INDICATORS = {
+    "net": "SM.POP.NETM",
+    "population": "SP.POP.TOTL",
+    "gdp": "NY.GDP.PCAP.CD",
+    "unemployment": "SL.UEM.TOTL.ZS",
+}
+
+
+def main():
+    countries = read_json(DATA / "sources.lock.json")["sources"]["wb_countries"]
+    source = raw_path(DATA.parent, countries).read_bytes()
+    if digest(source) != countries["sha256"]:
+        raise ValueError("Country metadata checksum mismatch")
+    codes = {r["id"] for r in json.loads(source)[1] if r["region"]["id"] != "NA"}
+    panel = pd.DataFrame(
+        index=pd.MultiIndex.from_product([sorted(codes), range(1990, 2025)], names=["iso3", "year"])
+    )
+    lock = {}
+    for name, code in INDICATORS.items():
+        url = (
+            f"https://api.worldbank.org/v2/country/all/indicator/{code}"
+            "?format=json&date=1990:2024&per_page=20000&source=2"
+        )
+        path = DATA / "raw" / f"{code}.json"
+        if not path.exists():
+            path.write_bytes(retrieve(url)[0])
+        content = path.read_bytes()
+        meta, rows = json.loads(content)
+        if (
+            meta["pages"] != 1
+            or meta["total"] != len(rows)
+            or any(row["indicator"]["id"] != code for row in rows)
+        ):
+            raise ValueError(f"Unexpected response for {code}")
+        values = {
+            (r["countryiso3code"], int(r["date"])): r["value"]
+            for r in rows
+            if r["countryiso3code"] in codes
+        }
+        if set(values) != set(panel.index) or len(values) != sum(
+            r["countryiso3code"] in codes for r in rows
+        ):
+            raise ValueError(f"Incomplete or duplicate country-year grid for {code}")
+        panel[name] = pd.Series(values)
+        lock[name] = dict(url=url, sha256=digest(content), updated=meta["lastupdated"])
+    csv = panel.to_csv(float_format="%.12g").encode()
+    (DATA / "annual.csv").write_bytes(csv)
+    write_json(DATA / "annual.lock.json", dict(sources=lock, sha256=digest(csv)))
+
+
+if __name__ == "__main__":
+    main()
