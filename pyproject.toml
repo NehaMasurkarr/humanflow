@@ -19,6 +19,7 @@ dependencies = [
 humanflow-data = "pipelines.cli:main"
 
 [project.optional-dependencies]
+chat = ["llama-cpp-python==0.3.38"]
 data = [
   "pandas==3.0.6",
   "xgboost==3.5.0",
