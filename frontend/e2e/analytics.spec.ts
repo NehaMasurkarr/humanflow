@@ -154,6 +154,16 @@ test('forecast, assistant evidence and corridor drill-down', async ({
   await expect(drawer.getByText(/leads with/)).toBeVisible()
   await drawer.getByText(/Evidence ·/).click()
   await expect(drawer.getByRole('link', { name: /UN DESA/ })).toBeVisible()
+  await drawer
+    .getByLabel('Migration question')
+    .fill('How has migration changed over time?')
+  await drawer.getByRole('button', { name: 'Ask question' }).click()
+  await expect(drawer.getByText(/trends · 1990:.*2024:/)).toBeVisible({
+    timeout: 30000,
+  })
+  if (process.env.HUMANFLOW_CHAT_MODEL) {
+    await expect(drawer.getByText('Evidence · Qwen')).toBeVisible()
+  }
   await drawer.getByRole('tab', { name: 'Models' }).click()
   await drawer.getByLabel('Forecast economy').selectOption({ index: 1 })
   await expect(drawer.getByText(/2025 projection/)).toBeVisible()

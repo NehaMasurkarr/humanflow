@@ -1,3 +1,5 @@
+import os
+
 import pytest
 
 FILTERS = dict(mode="global", dataset_id="un_stock_2024", year=2024, measure="stock_persons")
@@ -17,6 +19,11 @@ def test_assistant(globe_client, question, intent):
     assert response.status_code == 200, response.text
     body = response.json()
     assert body["intent"] == intent
+    if intent == "trends":
+        if os.getenv("HUMANFLOW_CHAT_MODEL"):
+            assert body["engine"] == "Qwen"
+        evidence = globe_client.get("/v1/analytics/trends", params=FILTERS).json()["items"]
+        assert body["rows"] == evidence
     assert body["rows"][0]["label"] in body["answer"]
     assert body["sources"][0]["source_sha256"]
     if intent == "corridors":
