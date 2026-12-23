@@ -1,3 +1,4 @@
+import argparse
 import json
 from pathlib import Path
 
@@ -14,7 +15,10 @@ INDICATORS = {
 }
 
 
-def main():
+def build_panel(*, refresh=False):
+    lock_path = DATA / "annual.lock.json"
+    pinned = read_json(lock_path)
+
     countries = read_json(DATA / "sources.lock.json")["sources"]["wb_countries"]
     source = raw_path(DATA.parent, countries).read_bytes()
     if digest(source) != countries["sha256"]:
@@ -30,9 +34,14 @@ def main():
             "?format=json&date=1990:2024&per_page=20000&source=2"
         )
         path = DATA / "raw" / f"{code}.json"
-        if not path.exists():
-            path.write_bytes(retrieve(url)[0])
-        content = path.read_bytes()
+        expected = pinned["sources"][name]
+        cached = path.parent / expected["sha256"] / path.name
+        if cached.exists():
+            path = cached
+        download = refresh or not path.exists()
+        content = retrieve(url)[0] if download else path.read_bytes()
+        if not refresh and (expected["url"] != url or expected["sha256"] != digest(content)):
+            raise ValueError(f"{code} differs from the pinned annual source")
         meta, rows = json.loads(content)
         if (
             meta["pages"] != 1
@@ -49,12 +58,23 @@ def main():
             r["countryiso3code"] in codes for r in rows
         ):
             raise ValueError(f"Incomplete or duplicate country-year grid for {code}")
+        if download:
+            target = DATA / "raw" / digest(content) / path.name if refresh else path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(content)
         panel[name] = pd.Series(values)
         lock[name] = dict(url=url, sha256=digest(content), updated=meta["lastupdated"])
     csv = panel.to_csv(float_format="%.12g").encode()
-    (DATA / "annual.csv").write_bytes(csv)
-    write_json(DATA / "annual.lock.json", dict(sources=lock, sha256=digest(csv)))
+    if not refresh and digest(csv) != pinned["sha256"]:
+        raise ValueError("Rebuilt annual panel differs from the pinned release")
+    temp = DATA / "annual.csv.tmp"
+    temp.write_bytes(csv)
+    temp.replace(DATA / "annual.csv")
+    if refresh:
+        write_json(lock_path, dict(sources=lock, sha256=digest(csv)))
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--refresh", action="store_true", help="Download and replace annual pins")
+    build_panel(refresh=parser.parse_args().refresh)
