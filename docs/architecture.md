@@ -47,3 +47,9 @@ See [dataset definitions](datasets.md), [pipeline commands and schema](data-pipe
 - Process locked Natural Earth map units and Census state polygons into verified ID-based outlines. Record grouping/exclusions, license, vintage, and hashes; keep raw snapshots outside Git. Expose unmatched boundary coverage explicitly.
 - Rasterize cached polygon paths to one reusable transparent globe texture, preserving original Earth shaders and imagery. Share existing filters, use numeric log-scaled blue-to-gold colors, expose opacity and legend controls, and support vector polygon raycasting and an accessible table.
 - Keep default Arcs behavior and existing Phase 1–4 functionality. The owner approved the heatmap preview before publication. See [heatmap documentation](heatmap.md).
+
+## Phase 5 diagnostics
+
+- Keep deterministic statistics and expanding-origin baseline evaluation in `ml/`, separate from read-only `/v1/ml` serving. Do not train or extrapolate on API requests.
+- Version checksummed JSON artifacts against code, method, active PostgreSQL batch, and source fingerprints. Fail explicitly when artifacts are unavailable or stale. Keep large reports outside Git; commit the full-data audit manifest.
+- Respect eight UN snapshots, two ACS years, and one IRS transition: exploratory screening and historical baseline evaluation are supported; future forecasts, calibrated intervals, XGBoost, and SHAP are withheld. See [Phase 5 methods](phase-5.md).

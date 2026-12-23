@@ -99,6 +99,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
         working-directory: frontend
       - run: python scripts/seed_browser_database.py
+      - run: python -m ml.build
       - run: npm run test:browser
         working-directory: frontend
       - uses: actions/upload-artifact@v4

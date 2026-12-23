@@ -30,7 +30,7 @@ dev = [
 ]
 
 [tool.setuptools.packages.find]
-include = ["backend*", "pipelines*", "analytics*"]
+include = ["backend*", "pipelines*", "analytics*", "ml*"]
 
 [tool.setuptools.package-data]
 backend = ["assets/*.json"]
