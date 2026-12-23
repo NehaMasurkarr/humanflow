@@ -1,4 +1,3 @@
-/* Additive analytics surface. Approved globe and existing navigation styles are unchanged. */
 .analytics-launch {
   width: 100%;
   margin-top: 16px;
@@ -44,6 +43,7 @@
 }
 .analytics-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   margin: 16px 0;
   border-bottom: 1px solid #7198ae24;
@@ -271,9 +271,6 @@
   }
 }
 
-.analytics-tabs {
-  flex-wrap: wrap;
-}
 .model-view {
   color: #b2cbdc;
   font-size: 12px;
