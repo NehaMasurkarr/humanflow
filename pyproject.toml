@@ -23,6 +23,7 @@ chat = ["llama-cpp-python==0.3.38"]
 data = [
   "pandas==3.0.6",
   "xgboost==3.5.0",
+  "scikit-learn==1.9.1",
   "openpyxl==3.1.5",
   "pycountry==26.2.16",
 ]
