@@ -9,6 +9,7 @@ Use Python 3.12, PostgreSQL 17 and Node 24. Start PostgreSQL with a local role a
 ```sh
 python3.12 -m venv .venv
 source .venv/bin/activate
+python -m pip install --upgrade pip
 python -m pip install -e '.[dev,data]'
 npm ci --prefix frontend
 createdb humanflow_browser
@@ -26,7 +27,7 @@ This setup uses genuine [official excerpts](tests/fixtures/official) for the glo
 
 - Select a route or a row in the heatmap geographic table, then open **Analytics → Models** for scoped changes. Select an economy for the 2025 national net migration projection using 1990–2024 observations. Country projections cannot be interpreted as bilateral flows or US state estimates.
 - **Analytics → Ask** supports top corridors, origins, destinations, trends and complete ACS net estimates. Try “Top 3 corridors” or “How has migration changed over time?” Set the reporting year in the drawer. Each question uses the current filters independently.
-- For local model routing, follow [assistant setup](docs/architecture.md#local-assistant). Without weights the interface uses keyword retrieval. SQL and calculations remain server-side in both modes.
+- For local model routing, follow [assistant setup](docs/architecture.md#local-assistant). Explicit analysis labels use keyword retrieval. Other supported questions use Qwen when configured and keyword retrieval otherwise. SQL and calculations remain server-side in both modes.
 
 ## Verification
 

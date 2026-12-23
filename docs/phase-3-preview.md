@@ -1,16 +1,10 @@
 # Phase 3 globe: setup and approved design
 
-The owner approved the current 3D globe design on October 21, 2026. Finalization preserves its frontend design, layout, colors, and animations exactly. The approved source and asset checksums are recorded in `phase-3-approved-rendering.json`; verification results are in `phase-3-verification.md`.
-
-Open **http://127.0.0.1:5174/** on this Mac. The backend is **http://127.0.0.1:8000**, with interactive API documentation at `/docs`. Port 5173 was already occupied, so the dedicated preview uses 5174.
-
-## Restarting locally
-
-Keep the existing repository-local PostgreSQL cluster running, as described in `phase-2-verification.md`. Apply the additive globe migration and reviewed geographic anchors once (repeating it is safe):
+See [local setup](../README.md#local-setup) for PostgreSQL, the API and the frontend.
 
 ```sh
 source .venv/bin/activate
-export DATABASE_URL='postgresql:///humanflow?host=/Users/neha/Projects/humanflow/data/postgres-socket&port=55432'
+export DATABASE_URL='postgresql:///humanflow'
 python -m backend.sync_anchors
 python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
@@ -57,7 +51,7 @@ The API uses parameterized SQL, repeatable-read read-only transactions, a query 
 Run Python checks with the existing dedicated test database:
 
 ```sh
-export TEST_DATABASE_URL='postgresql:///humanflow_test?host=/Users/neha/Projects/humanflow/data/postgres-socket&port=55432'
+export TEST_DATABASE_URL='postgresql:///humanflow_test'
 python -m ruff check .
 python -m ruff format --check .
 python -m pytest

@@ -26,9 +26,7 @@ The CI seed contains 6,006 genuine migration observations, 80 economic observati
 
 ## CI and release gates
 
-The [GitHub Actions workflow](https://github.com/NehaMasurkarr/humanflow/actions/workflows/ci.yml) has independent backend, frontend, and browser jobs. Backend and browser jobs each provision PostgreSQL 17. The browser job installs Chromium and its Linux dependencies, seeds official excerpts, launches both servers, and runs all six browser tests. Failed browser runs retain traces for inspection.
-
-Finalization requires the pushed `main` commit to pass all three jobs and the local worktree to be clean and synchronized with `origin/main`. Exact final commit hashes and the verified Actions run link are reported in the task completion response.
+The [GitHub Actions workflow](https://github.com/NehaMasurkarr/humanflow/actions/workflows/ci.yml) has independent backend, frontend, and browser jobs. Backend and browser jobs each provision PostgreSQL 17. The browser job installs Chromium and its Linux dependencies, seeds official excerpts, launches both servers, and runs the browser suite. Failed browser runs retain traces for inspection.
 
 ## Known warnings and limits
 
@@ -36,5 +34,3 @@ Finalization requires the pushed `main` commit to pass all three jobs and the lo
 - Vite warns that the lazy renderer chunk exceeds 500 KB uncompressed (approximately 256 KB gzip). The approved bundle and rendering design are unchanged.
 - NASA imagery dates, illustrative lighting, representative anchor semantics, missing coordinate coverage, rendering limits and device-dependent GPU behavior are documented in [globe setup](phase-3-preview.md) and [imagery/anchor provenance](globe-assets.md).
 - CI uses real source excerpts rather than downloading mutable full agency datasets. Full data acquisition and validation remain available through Phase 2.
-
-No Phase 4 analytics, geographic expansion, or ML forecasting is included.

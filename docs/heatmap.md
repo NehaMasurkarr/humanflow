@@ -1,6 +1,6 @@
 # Migration heatmap
 
-The Phase 4 heatmap extension adds PostgreSQL-backed geographic overlays to the existing Earth. The owner approved the local heatmap visuals before publication. No Phase 5 work is included.
+The heatmap displays geographic totals from PostgreSQL. Selecting a geographic table row scopes Models and Ask to the selected origin or destination.
 
 ## Preview and controls
 

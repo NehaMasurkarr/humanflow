@@ -69,4 +69,3 @@ CI uses the existing backend, frontend, and browser jobs in [GitHub Actions](htt
 - Economic comparisons require exact-year overlap (UN/WDI: 2015, 2020, 2024). No integrated US state economics, inflation/PPP adjustment, causal model, regression, or population normalization beyond a source-defined per-capita indicator. Correlation does not establish causation.
 - Charts show bounded result pages; economics is capped at 250 country rows. CSV exports are capped at 5,000 analytical rows and reject larger requests explicitly. Narrow filters to export more focused corridor analyses.
 - Browser verification uses Chromium desktop/mobile emulation and SwiftShader, not a physical-device GPU benchmark or Safari/Firefox certification. The existing large Three.js chunk warning and Starlette HTTPX deprecation remain nonfatal.
-- ML forecasting, Phase 5, additional datasets, county visualization, and production deployment are not implemented.

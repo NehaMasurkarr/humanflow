@@ -22,27 +22,9 @@ Total: **192,200 migration observations**, **8,680 economic observations**, **65
 
 UN aggregate/other rows were excluded (18,682 raw rows). IRS state files excluded 254 summary/foreign rows and 51 nonmigrant rows; county files excluded 33,601 summary/foreign rows and 3,143 nonmigrant rows. WDI excluded 490 aggregate observations per indicator. Detailed reports preserve these exclusions separately from missing observations.
 
-## PostgreSQL status
-
-A dedicated local PostgreSQL 17.10 cluster is initialized at `data/postgres` (ignored by Git). It listens only on the repository Unix socket at `data/postgres-socket`, port 55432; it is not registered as a startup service. Database `humanflow` contains the full batch, and `humanflow_test` is separate for rollback-based integration tests.
-
-```sh
-export DATABASE_URL='postgresql:///humanflow?host=/Users/neha/Projects/humanflow/data/postgres-socket&port=55432'
-export TEST_DATABASE_URL='postgresql:///humanflow_test?host=/Users/neha/Projects/humanflow/data/postgres-socket&port=55432'
-```
+## PostgreSQL verification
 
 The full bundle `0b5c4bf04f915617cbb337119fb7727dbf066c19c2e430a4215ebafb29ba7063` was loaded successfully. Repeating the load reported `already_loaded=true`, with one ingestion run and unchanged fact/dimension counts. The database active pointer matches that bundle. Transactional rollback and repeated schema migrations were tested separately.
-
-For this local cluster only:
-
-```sh
-/opt/homebrew/opt/postgresql@17/bin/pg_ctl -D data/postgres status
-/opt/homebrew/opt/postgresql@17/bin/pg_ctl -D data/postgres stop
-# To restart after stopping:
-/opt/homebrew/opt/postgresql@17/bin/pg_ctl -D data/postgres -l data/postgres/server.log -o '-h "" -k /Users/neha/Projects/humanflow/data/postgres-socket -p 55432' start
-```
-
-Local socket access uses the current user's trust-authenticated development cluster. Use password authentication and appropriate role/network restrictions for another host or a production deployment. No production deployment was performed.
 
 ## Checks actually run
 
@@ -61,4 +43,4 @@ GitHub Actions now includes PostgreSQL 17 and runs all database tests alongside 
 
 Raw data and the local database remain local, outside Git. A new machine must acquire pinned files and run the loader. Public providers may revise URLs; a changed checksum requires review and explicit refresh. Python direct dependencies are pinned; the full transitive environment is not locked. Routine CI uses genuine source excerpts rather than downloading full live data. State/county economic series, IRS corridor AGI, additional annual releases, and geographic-vintage crosswalks remain outside this acquisition scope.
 
-See [datasets.md](datasets.md) for stock/flow semantics, source licenses, coverage exclusions, IRS disclosure/methodology constraints, ACS uncertainty, geographic-vintage limits, and exact-year comparison rules. No globe, frontend redesign, ML, or Phase 3 work has been started.
+See [datasets.md](datasets.md) for stock/flow semantics, source licenses, coverage exclusions, IRS disclosure/methodology constraints, ACS uncertainty, geographic-vintage limits, and exact-year comparison rules.
