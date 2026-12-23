@@ -1,4 +1,4 @@
-# Phase 2 source catalog and statistical interpretation
+# Source catalog and statistical interpretation
 
 All observations originate from official public downloads. `data/sources.json` is the machine-readable source catalog; `data/sources.lock.json` records exact download URLs, resolved URLs, retrieval times, byte counts, and SHA-256 hashes. Raw data lives outside Git in `data/raw/<sha256>/`. Processed CSV bundles also remain outside Git. No unofficial mirrors or substitute sources are used.
 
@@ -13,7 +13,7 @@ All observations originate from official public downloads. `data/sources.json` i
 | [Census Vintage 2023 geographic codes](https://www.census.gov/geographies/reference-files/2023/demo/popest/2023-fips.html) | 51 states/DC and their counties/equivalents, including Connecticut planning regions | Reference dimension, not a migration dataset | Annual vintage. Census public-use data; attribution as above. |
 | [World Bank country metadata API](https://api.worldbank.org/v2/country?format=json&per_page=400) | Nonaggregate economies plus explicit classification of aggregate codes | Geographic reference for filtering WDI regions/income groups | Updated as needed; World Bank terms as above. |
 
-The exact binary/CSV URLs for each table appear in the catalog. All listed download resources were successfully retrieved and parsed during Phase 2; no required source was silently replaced. The UN website sometimes rejected the research browser, but its official workbook downloaded successfully through the pipeline.
+The catalog lists the download URL for each table.
 
 ### World Bank indicators
 
@@ -53,3 +53,25 @@ A refresh may change source bytes, especially for live WDI APIs. Default fetch r
 [World Bank World Development Indicators](https://databank.worldbank.org/source/world-development-indicators), release dated 2026-12-16, under [World Bank terms](https://data.worldbank.org/summary-terms-of-use). The processed panel joins [net migration](https://data.worldbank.org/indicator/SM.POP.NETM) (UN Population Division), [population](https://data.worldbank.org/indicator/SP.POP.TOTL), [GDP per capita in current US dollars](https://data.worldbank.org/indicator/NY.GDP.PCAP.CD) and [modeled unemployment as a percentage of the labor force](https://data.worldbank.org/indicator/SL.UEM.TOTL.ZS) (ILO). Source pages detail underlying providers and licenses.
 
 The [lock](../data/annual.lock.json) records query URLs and raw SHA-256 hashes. After the main pipeline fetch, run `python -m ml.panel` to reconstruct the panel using the pinned country metadata and cached or live WDI responses under `data/raw/`. Aggregate economies are excluded. Empty cells preserve missing values. The default build checks every source and the resulting CSV against the lock. Use `python -m ml.panel --refresh` to download new snapshots and update the panel and lock. Review changes before retraining. The checked-in panel supports offline training independently of the shorter dashboard economics series.
+
+## Full snapshot coverage
+
+Counts are normalized observation rows, not asserted migrant totals. IRS has two measure rows per published corridor. Missing values are included in record counts.
+
+| Dataset | Years/period | Observation rows | Unavailable values |
+| --- | --- | ---: | ---: |
+| UN DESA 2024 bilateral stock, both sexes | 1990, 1995, 2000, 2005, 2010, 2015, 2020, 2024 | 74,784 | 1 missing |
+| Census ACS interstate movers | 2023 1-year estimate | 2,550 | 0 |
+| Census ACS interstate movers | 2024 1-year estimate | 2,550 | 255 missing |
+| IRS state outflows, returns + covered individuals | 2022 → 2023 filing years | 5,088 | No suppression markers in retained cells; omitted corridors remain absent |
+| IRS county outflows, returns + covered individuals | 2022 → 2023 filing years | 107,228 | No suppression markers in retained cells; omitted corridors remain absent |
+| World Bank population | Annual 2015–2024 | 2,170 | 0 |
+| World Bank GDP, current US$ | Annual 2015–2024 | 2,170 | 81 missing |
+| World Bank GDP per capita, current US$ | Annual 2015–2024 | 2,170 | 81 missing |
+| World Bank modeled unemployment | Annual 2015–2024 | 2,170 | 309 missing |
+
+Total: **192,200 migration observations**, **8,680 economic observations**, **65,512 distinct directed corridors**. The shared geography dimension contains **236 countries/areas/provider economies**, **51 states/DC**, and **3,144 counties/equivalents**. WDI observations cover 217 nonaggregate economies. The UN imported subset has 233 distinct origins and 231 destinations; absence of a published corridor is not zero.
+
+UN aggregate/other rows were excluded (18,682 raw rows). IRS state files excluded 254 summary/foreign rows and 51 nonmigrant rows; county files excluded 33,601 summary/foreign rows and 3,143 nonmigrant rows. WDI excluded 490 aggregate observations per indicator. Detailed reports preserve these exclusions separately from missing observations.
+
+[Data quality report](validation/data-quality.json)

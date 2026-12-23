@@ -4,7 +4,7 @@ The heatmap displays geographic totals from PostgreSQL. Selecting a geographic t
 
 ## Preview and controls
 
-Open **http://localhost:5174** with the local API on port 8000 connected to the existing Phase 2 PostgreSQL database. The initial view remains **Arcs**. Select **Heatmap** in the left **Explore connections** panel. On mobile, open **Filters** to switch layers, then close Filters and open **Corridors** for the legend and heatmap controls.
+Open **http://127.0.0.1:5174** with the local API on port 8000 connected to the active PostgreSQL database. The initial view remains **Arcs**. Select **Heatmap** in the left **Explore connections** panel. On mobile, open **Filters** to switch layers, then close Filters and open **Corridors** for the legend and heatmap controls.
 
 - Global / United States, data source, reporting period, measure, origin/destination filters, and minimum corridor observation value remain shared with the existing globe.
 - **Incoming** sums observations by destination; **Outgoing** sums by origin. No net migration or population density is inferred by this layer.
@@ -62,8 +62,6 @@ The overlay adds one transparent sphere/draw call above the existing Earth and l
 
 Cached `Path2D` geometry paints one reusable equirectangular canvas texture: 2048×1024 on desktop, 1024×512 on mobile or low power (approximately 8 MB / 2 MB RGBA). Only data, highlight, visibility, or resolution changes repaint/upload it; opacity and mode transitions update shader uniforms. No per-frame polygon triangulation, migration interpolation, or thousands of individual polygon meshes are needed. Existing demand rendering and the 30 Hz motion schedule are preserved. Physical mobile GPU performance and Safari/Firefox are not certified by Chromium emulation.
 
-## Verification and publication checkpoint
+## Validation
 
-The full backend suite passes **102 tests**, including official-data PostgreSQL sums, all supported source/year/measure/direction combinations, missing/zero/threshold distinctions, boundary validation, and all earlier functionality. The frontend suite passes **29 unit tests**. Frontend checks cover controls, unavailable-domain semantics, API errors/retries, layer switching, source metadata, polygon holes/antimeridian behavior, real country anchors, and all 51 Census state internal points. The four new full-data desktop/mobile browser cases passed, including actual rendered opacity differences and geographic raycasting.
-
-[Full-data SQL verification](heatmap-database-verification.json) records 24 selections (eight UN reference years, two ACS reporting years, two IRS measures, both directions), all matching independent PostgreSQL GROUP BY queries. The complete **14-test desktop/mobile browser suite passes** with CI-managed local servers and the official-excerpt database, preserving earlier Phase 1–4 regressions. Final counts and CI status are reported at handoff. Visual approval has been received; publication follows the final checks. Chromium uses native Metal on macOS and SwiftShader on Linux CI; software WebGL on this Mac caused intermittent browser-test timeouts.
+The [SQL comparison](validation/heatmap.json) covers 24 selections across eight UN years, two ACS releases and two IRS measures in both directions. Browser tests exercise opacity, polygon picking and filter changes on desktop and mobile viewports.

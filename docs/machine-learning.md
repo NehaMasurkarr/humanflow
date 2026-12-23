@@ -24,16 +24,31 @@ Across 1,085 equally weighted country-years, XGBoost minimized MAE and the trail
 
 These are revised historical data. Reporting lags and future revisions could change performance in real time. Five test years provide limited evidence about shocks. The 217 projections for 2025 use observations through 2024 and have no calibrated intervals.
 
+### Error by target year
+
+| Target | Persistence MAE | Trailing mean MAE | XGBoost MAE |
+| --- | ---: | ---: | ---: |
+| 2020 | 43,911 | 47,284 | 41,299 |
+| 2021 | 29,252 | 36,695 | 27,406 |
+| 2022 | 89,682 | 91,268 | 90,749 |
+| 2023 | 73,157 | 54,720 | 69,811 |
+| 2024 | 32,997 | 44,685 | 28,756 |
+
+XGBoost had the lowest MAE in three years. Persistence performed best in 2022 and the trailing mean in 2023. Across the full test period the median absolute XGBoost error was 2,640 people and the 95th percentile was 213,523. Large errors have a disproportionate effect on RMSE. Metrics use unrounded predictions. Country histories round to whole people for display.
+
+The [release](../backend/assets/annual.json) records the feature list, library versions, tuning trials, evaluation windows and error percentiles. The API lists supported ISO3 codes at `GET /v1/ml/economies`. The committed release is a retrospective exercise using a revised data vintage. Its 2025 estimate has no out-of-sample score in this panel.
+
 ## Bilateral corridors
 
 ```sh
-python -m ml.build --report docs/phase-5-audit.json
+python -m ml.build --report data/processed/corridor-evaluation.json
+python -m scripts.verify_corridors
 ```
 
-The builder reads a repeatable-read PostgreSQL snapshot and writes checksummed gzip JSON under `data/processed/ml`. The key includes calculation code, method version, source hashes and active batch. Rebuild after a data or method change. Each API worker caches one report. Run one builder at a time.
+The builder reads a repeatable-read PostgreSQL snapshot and writes checksummed gzip JSON under `data/processed/ml`. The key includes calculation code, method version, source hashes and active batch. Rebuild after a data or method change. The SQL check compares the most recent UN changes to a separate window query. Use the full database to reproduce the published counts. Each API worker caches one report. Run one builder at a time.
 
 UN DESA provides eight stock snapshots. For each consecutive pair, divide the stock difference by elapsed years. Compare that rate to at least four preceding uninterrupted rates using the [modified z-score](https://itl.nist.gov/div898/handbook/eda/section3/eda35h.htm). Flag absolute scores above 3.5 for review. A missing endpoint resets history. Zero median absolute deviation withholds the score. Revisions, boundary changes and multiple comparisons limit interpretation.
 
-The [corridor audit](phase-5-audit.json) compares persistence and elapsed-year drift on 9,347 complete UN series with holdouts in 2010, 2015, 2020 and 2024. [SQL verification](phase-5-verification.json) covers the latest interval. Four holdouts cannot establish stable bilateral forecasts. Two ACS releases support descriptive changes only. One IRS transition cannot support change detection.
+The [corridor audit](validation/corridor-evaluation.json) compares persistence and elapsed-year drift on 9,347 complete UN series with holdouts in 2010, 2015, 2020 and 2024. [SQL verification](validation/corridor-validation.json) covers the latest interval. Four holdouts cannot establish stable bilateral forecasts. Two ACS releases support descriptive changes only. One IRS transition cannot support change detection.
 
 The read-only endpoints `/v1/ml/audit`, `/v1/ml/anomalies` and `/v1/ml/series` require mode, dataset_id, measure and year. Series requires both geographic IDs. See the running API's `/docs` for bounds and filters.

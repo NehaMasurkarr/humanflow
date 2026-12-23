@@ -83,7 +83,7 @@ export function legendValue(percent: number, maximum: number) {
 }
 export function heatColor(value: number, maximum: number) {
   const t = intensity(value, maximum)
-  // Muted electric blue → cyan → gold, using the approved palette.
+  // Sequential blue-to-gold scale for migration values.
   const stops = [
     [40, 114, 177],
     [91, 192, 226],

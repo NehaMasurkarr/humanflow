@@ -1,10 +1,10 @@
-# Running the Phase 2 pipeline
+# Running the data pipeline
 
 Requirements: Python 3.12, Node 24 for frontend checks, and PostgreSQL 17. Run commands from the repository root.
 
 ```sh
 source .venv/bin/activate
-python -m pip install -e '.[dev,data]'
+python -m pip install -c constraints.txt -e '.[dev,data]'
 python -m pipelines fetch
 python -m pipelines build
 ```
@@ -63,8 +63,6 @@ Versioned SQL migrations under `pipelines/sql/` use a checksummed ledger. Applie
 | `migration_current`, `economic_current` views | Analytics confined to the active batch |
 
 Loads validate bundle checksums and statistical/geographic contracts before touching facts. A transaction and advisory lock serialize schema/load operations. Each batch is loaded in full before the active pointer changes. Errors roll back the whole load; older batches remain available. Replaying an older bundle explicitly switches the active pointer back to that bundle. Do not manually alter imported facts.
-
-The Phase 2 local verification database uses an ignored repository-local cluster and Unix socket, not a system service. Its status and exact connection command are recorded in `docs/phase-2-verification.md`. Do not commit that cluster or treat its local trust authentication as a production configuration.
 
 ## Analytics
 

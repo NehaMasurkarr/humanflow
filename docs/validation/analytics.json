@@ -1,5 +1,5 @@
 {
-  "database": "PostgreSQL 17; existing full Phase 2 active batch",
+  "database": "PostgreSQL 17; full active batch",
   "checks": [
     {
       "kind": "trends",

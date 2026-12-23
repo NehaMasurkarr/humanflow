@@ -43,11 +43,11 @@ curl --get http://127.0.0.1:8000/v1/analytics/trends \
   --data-urlencode origin_id=country:356 --data-urlencode destination_id=country:840
 ```
 
-Sources, licensing, coverage, acquisition constraints, and raw-data reproducibility remain documented in [datasets](datasets.md) and [pipeline operations](data-pipeline.md). No additional or synthetic observations are introduced in Phase 4.
+Sources, licensing, coverage, acquisition constraints, and raw-data reproducibility remain documented in [datasets](datasets.md) and [pipeline operations](data-pipeline.md).
 
-## Approved frontend integration
+## Dashboard controls
 
-The owner approved an **Analytics** button within the existing corridor panel, opening a collapsible desktop drawer with Trends, Rankings, Comparisons, and Economics tabs; mobile uses a dismissible bottom sheet. It stays closed by default. Earth rendering, existing navigation, colors, typography, and animations are preserved. New styles are scoped in `src/analytics/analytics.css`; the chart bundle loads only on opening the drawer.
+Open **Analytics** from the corridor panel. The interface uses a desktop drawer or a mobile bottom sheet. Charts load on demand. Models and Ask share the current geographic context.
 
 The drawer has a reporting-period selector sharing the globe year state, interactive chart tooltips, keyboard tab navigation, an accessible table, source links, coverage warnings, pagination, CSV download progress/errors, and loading/empty/error states. Charts use nonanimated SVG with responsive sizing. Escape or the close button dismisses the drawer and returns focus to its launcher; the nonmodal desktop drawer leaves the globe and its filters interactive.
 
@@ -58,4 +58,4 @@ The drawer has a reporting-period selector sharing the globe year state, interac
 - **Mode/source/measure changes:** reset drawer-local selection and keep API parameters aligned with the globe. Pagination resets on filter changes, and stale API responses are discarded.
 - **CSV:** exports the complete matching server-side analysis rather than the chart's page. Oversized exports explain the 5,000-row cap; failed downloads display errors instead of saving an API error as a data file.
 
-[Verification results](phase-4-verification.md) include PostgreSQL calculations, frontend interactions, responsive browser checks, production build, and CI. No new datasets or ML functionality are introduced in Phase 4.
+[Database validation results](validation/analytics.json)

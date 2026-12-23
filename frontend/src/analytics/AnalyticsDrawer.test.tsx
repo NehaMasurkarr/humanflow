@@ -79,7 +79,7 @@ const tab = (name: string) => screen.getByRole('tab', { name })
 const sent = (part: string) =>
   requests.mock.calls.some(([url]) => String(url).includes(part))
 
-describe('approved analytics drawer', () => {
+describe('AnalyticsDrawer', () => {
   it('shows stock trend coverage, data table, source, and reporting-period control', async () => {
     render(<AnalyticsDrawer {...base()} />)
     await screen.findByTestId('analytics-chart')
