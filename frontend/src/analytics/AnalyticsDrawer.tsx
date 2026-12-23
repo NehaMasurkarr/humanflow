@@ -292,7 +292,6 @@ export default function AnalyticsDrawer({
                 <Assistant params={modelParams} />
               ) : (
                 <Insights
-                  key={modelParams.toString()}
                   params={modelParams}
                   entities={entities}
                   onRoute={onRoute}

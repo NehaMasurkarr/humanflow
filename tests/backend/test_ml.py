@@ -21,6 +21,7 @@ def test_ml_artifact_and_api(globe_client, tmp_path, monkeypatch):
     assert audit.status_code == 200
     assert audit.json()["audit"]["forecast_supported_series"] == 0
     page = client.get("/v1/ml/anomalies", params=filters).json()
+    assert page["score_threshold"] == 3.5
     assert page["total"] > 0 and len(page["items"]) <= 10
     item = page["items"][0]
     scoped = dict(filters, origin_id=item["origin_id"], destination_id=item["destination_id"])

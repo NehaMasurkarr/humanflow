@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field
 from backend.models import Mode
 from backend.services.globe import GlobeRepository, get_repository
 from ml.build import ROOT, artifact_key
-from ml.methods import evaluate
+from ml.methods import THRESHOLD, evaluate
 
 router = APIRouter(prefix="/v1/ml", tags=["migration diagnostics"])
 Repository = Annotated[GlobeRepository, Depends(get_repository)]
@@ -159,6 +159,7 @@ def anomalies(filters: Filters, repository: Repository):
             if d["id"] in {k for s in series for k in s["source_ids"]}
         ],
         filters=filters,
+        score_threshold=THRESHOLD,
         total=len(items),
         limit=filters.limit,
         offset=filters.offset,

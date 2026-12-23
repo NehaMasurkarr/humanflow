@@ -7,6 +7,7 @@ import pandas as pd
 from pipelines.sources import digest, raw_path, read_json, retrieve, write_json
 
 DATA = Path(__file__).resolve().parents[1] / "data"
+PANEL_START, PANEL_END = 1990, 2024
 INDICATORS = {
     "net": "SM.POP.NETM",
     "population": "SP.POP.TOTL",
@@ -25,13 +26,15 @@ def build_panel(*, refresh=False):
         raise ValueError("Country metadata checksum mismatch")
     codes = {r["id"] for r in json.loads(source)[1] if r["region"]["id"] != "NA"}
     panel = pd.DataFrame(
-        index=pd.MultiIndex.from_product([sorted(codes), range(1990, 2025)], names=["iso3", "year"])
+        index=pd.MultiIndex.from_product(
+            [sorted(codes), range(PANEL_START, PANEL_END + 1)], names=["iso3", "year"]
+        )
     )
     lock = {}
     for name, code in INDICATORS.items():
         url = (
             f"https://api.worldbank.org/v2/country/all/indicator/{code}"
-            "?format=json&date=1990:2024&per_page=20000&source=2"
+            f"?format=json&date={PANEL_START}:{PANEL_END}&per_page=20000&source=2"
         )
         path = DATA / "raw" / f"{code}.json"
         expected = pinned["sources"][name]

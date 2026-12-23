@@ -121,28 +121,43 @@ export function Insights({
   entities: Geography[]
   onRoute?: (from: string, to: string) => void
 }) {
+  return (
+    <>
+      {params.get('mode') === 'global' && (
+        <AnnualForecast
+          entities={entities}
+          initial={params.get('destination_id') ?? params.get('origin_id')}
+        />
+      )}
+      <CorridorChanges key={params.toString()} params={params} onRoute={onRoute} />
+    </>
+  )
+}
+
+function CorridorChanges({
+  params,
+  onRoute,
+}: {
+  params: URLSearchParams
+  onRoute?: (from: string, to: string) => void
+}) {
   const [flagged, setFlagged] = useState(false)
   const global = params.get('mode') === 'global'
   const [offset, setOffset] = useState(0)
   const { data, error, loading } = useResource<{
+    score_threshold: number
     limit: number
     items: Change[]
     total: number
   }>(`/api/v1/ml/anomalies?${params}&only_flagged=${flagged}&offset=${offset}`)
   return (
     <>
-      {global && (
-        <AnnualForecast
-          entities={entities}
-          initial={params.get('destination_id') ?? params.get('origin_id')}
-        />
-      )}
       <h3>Corridor changes · {params.get('year')}</h3>
       {global ? (
         <>
           <p>
-            Stock differences between snapshots. Absolute modified z-scores
-            above 3.5 indicate changes for review.
+            Stock differences between snapshots.
+            {data && ` Absolute modified z-scores above ${data.score_threshold} indicate changes for review.`}
           </p>
           <label>
             <input
