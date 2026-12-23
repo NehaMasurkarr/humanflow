@@ -35,7 +35,10 @@ def test_ml_artifact_and_api(globe_client, tmp_path, monkeypatch):
     assert item["absolute_change"] == int(values[-1]["value"] - values[-2]["value"])
     earlier = client.get("/v1/ml/series", params=dict(scoped, year=2010)).json()
     assert max(p["year"] for p in earlier["history"]) == 2010
-    assert all(f["target_year"] <= 2010 for f in earlier["evaluation"]["folds"])
+    assert earlier["evaluation"]["folds"] == earlier["evaluation"]["models"] == []
+    later = client.get("/v1/ml/series", params=dict(scoped, year=2015)).json()
+    for metric in later["evaluation"]["models"]:
+        assert metric["holdouts"] == len(later["evaluation"]["folds"]) == 2
     flagged = client.get("/v1/ml/anomalies", params=dict(filters, only_flagged=True)).json()
     assert all(i["flagged"] for i in flagged["items"])
     for update in (

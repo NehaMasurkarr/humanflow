@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 from backend.models import Mode
 from backend.services.globe import GlobeRepository, get_repository
 from ml.build import ROOT, artifact_key
+from ml.methods import evaluate
 
 router = APIRouter(prefix="/v1/ml", tags=["migration diagnostics"])
 Repository = Annotated[GlobeRepository, Depends(get_repository)]
@@ -174,20 +175,16 @@ def series_report(filters: Filters, repository: Repository):
     if not series:
         raise HTTPException(404, "No published corridor series for this selection")
     s = series[0]
-    # Offline fold evaluations are cut at the display year; never reveal future points.
-    evaluation = dict(
-        s["evaluations"][str(filters.year)],
-        folds=[f for f in s["evaluation"]["folds"] if f["target_year"] <= filters.year],
-    )
+    history = [p for p in s["history"] if p["year"] <= filters.year]
     return dict(
         version=payload["version"],
         artifact_id=payload["artifact_id"],
         dataset=dataset,
         sources=[d for d in payload["datasets"] if d["id"] in s["source_ids"]],
         **{k: s[k] for k in ("id", "origin_name", "destination_name", "unit", "measure")},
-        history=[p for p in s["history"] if p["year"] <= filters.year],
+        history=history,
         changes=[c for c in s["changes"] if c["year"] <= filters.year],
-        evaluation=evaluation,
+        evaluation=evaluate(history),
         note=payload["policy"],
     )
 

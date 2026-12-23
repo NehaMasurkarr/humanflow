@@ -1,7 +1,7 @@
 {
-  "artifact_id": "64922c732bd2b1942dbe9af393702260e00931a0fcc0618694adb353f7c3e2e9",
-  "verification": "Independent PostgreSQL LAG(value) comparison, latest UN reference interval",
+  "artifact_id": "fd219d067fe0e81be862458b307ec6f4a32cb9508473f70b7a211aa02f9d8e64",
+  "year": 2024,
   "verified_corridors": 9348,
   "mismatches": 0,
-  "flagged_2024": 1538
+  "flagged": 1538
 }

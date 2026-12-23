@@ -94,14 +94,6 @@ def build(connection, output: Path) -> dict:
                 history=points,
                 changes=changes(points, stock),
                 evaluation=evaluate(points),
-                evaluations={
-                    str(y): {
-                        k: v
-                        for k, v in evaluate([p for p in points if p["year"] <= y]).items()
-                        if k != "folds"
-                    }
-                    for y in expected
-                },
             )
         )
     audit = []
@@ -146,7 +138,7 @@ def build(connection, output: Path) -> dict:
             "No forward forecasts: at most eight snapshots / four holdouts; no "
             "calibrated intervals. UN stock differences are not migration flows. "
             "Scores are exploratory, not p-values. ACS changes are descriptive; IRS"
-            " has no prior transition. No XGBoost or SHAP model is justified."
+            " has no prior transition. These limits apply to bilateral series only."
         ),
     )
     data = gzip.compress(

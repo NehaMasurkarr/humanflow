@@ -3,7 +3,7 @@
 from math import sqrt
 from statistics import median
 
-VERSION = "phase5-v1"
+VERSION = "corridors-v2"
 MIN_PRIOR_CHANGES = 4
 THRESHOLD = 3.5
 
@@ -116,7 +116,7 @@ def evaluate(points: list[dict]) -> dict:
     )
     if len(points) < 6 or any(p["value"] is None for p in points):
         output["reason"] = (
-            "Fewer than six complete observations; baseline evaluation and forecasts withheld."
+            "Missing values or fewer than six observations; baseline evaluation and forecasts withheld."
         )
         return output
     years = [p["year"] for p in points]
