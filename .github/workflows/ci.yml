@@ -11,7 +11,35 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  OMP_NUM_THREADS: '1'
+
 jobs:
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan Git history for secrets
+        run: |
+          archive=gitleaks_8.24.3_linux_x64.tar.gz
+          curl -fsSLO "https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/$archive"
+          echo "9991e0b2903da4c8f6122b5c3186448b927a5da4deef1fe45271c3793f4ee29c  $archive" | sha256sum -c -
+          tar -xzf "$archive" gitleaks
+          ./gitleaks git --redact --log-opts=--all .
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pip-audit==2.10.1
+      - run: pip-audit --no-deps --disable-pip -r constraints.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm --prefix frontend audit --audit-level=high
+
   backend:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -37,8 +65,8 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
-          cache-dependency-path: pyproject.toml
-      - run: python -m pip install -e '.[dev,data]'
+          cache-dependency-path: constraints.txt
+      - run: python -m pip install -c constraints.txt -e '.[dev,data]'
       - run: python -m ruff check .
       - run: python -m ruff format --check .
       - run: python -m pytest
@@ -87,13 +115,13 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
-          cache-dependency-path: pyproject.toml
+          cache-dependency-path: constraints.txt
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - run: python -m pip install -e '.[dev,data]'
+      - run: python -m pip install -c constraints.txt -e '.[dev,data]'
       - run: npm ci
         working-directory: frontend
       - run: npx playwright install --with-deps chromium
