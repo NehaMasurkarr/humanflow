@@ -115,9 +115,7 @@ def evaluate(points: list[dict]) -> dict:
         observations=len(points),
     )
     if len(points) < 6 or any(p["value"] is None for p in points):
-        output["reason"] = (
-            "Missing values or fewer than six observations; baseline evaluation and forecasts withheld."
-        )
+        output["reason"] = "Missing values or fewer than six observations. Evaluation withheld."
         return output
     years = [p["year"] for p in points]
     if years != sorted(set(years)):

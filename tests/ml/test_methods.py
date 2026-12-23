@@ -70,3 +70,11 @@ def test_short_missing_and_invalid_histories():
         changes([dict(year=2000, value=1), dict(year=2000, value=2)], True)
     with pytest.raises(ValueError):
         evaluate(list(reversed(points(range(8)))))
+
+
+def test_future_gap_does_not_suppress_earlier_folds():
+    series = points([1, 2, 3, 4, 5, 6, None, 8])
+    assert not evaluate(series)["folds"]
+    visible = evaluate(series[:6])
+    assert len(visible["folds"]) == 2
+    assert all(m["holdouts"] == 2 for m in visible["models"])

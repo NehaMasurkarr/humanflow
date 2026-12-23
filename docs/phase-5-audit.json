@@ -1,8 +1,8 @@
 {
   "version": "corridors-v2",
-  "code_sha256": "2cee1d947299a494f56eef7ae7ae22828f8d351b9e68981ec35e7e476c5610da",
-  "artifact_id": "fd219d067fe0e81be862458b307ec6f4a32cb9508473f70b7a211aa02f9d8e64",
-  "sha256": "cc0edaa09f001deb46acbc323a34e2e4970fd56382577397b4ede482ea98fef5",
+  "code_sha256": "da3dbeb5e3bfe836dfc95b245bec70966ed2a6e78df1ab4f31a2e50c95ee7d60",
+  "artifact_id": "ce4de424e66292e398fe33b4fcbc7487165a4b600571f986f82b982d867ef8fc",
+  "sha256": "3bbed780c779dd8c6f53718c81515ccec2a070718cb750adfc26cf28d1ca05d5",
   "datasets": [
     {
       "id": "un_stock_2024",
