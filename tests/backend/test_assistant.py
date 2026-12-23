@@ -57,3 +57,30 @@ def test_geography_resolution(globe_client):
     result = ask(f"Top corridors from {origin} to {destination}").json()
     assert result["rows"] == [first]
     assert ask("Top corridors from unknown").status_code == 422
+
+
+def test_model_failure_and_invalid_labels(monkeypatch):
+    import sys
+    from unittest.mock import Mock
+
+    from fastapi import HTTPException
+
+    from backend.api import assistant
+
+    monkeypatch.setenv("HUMANFLOW_CHAT_MODEL", "test.gguf")
+    monkeypatch.setitem(sys.modules, "llama_cpp", Mock())
+    loader = Mock()
+    monkeypatch.setattr(assistant, "model", loader)
+    state = {"candidates": ["trends", "origins"], "request": Mock(question="Show history")}
+    infer = loader.return_value.create_chat_completion
+    infer.side_effect = [
+        OSError("Unavailable weights"),
+        {"choices": []},
+        {"choices": [{"message": {"content": "net"}}]},
+        {"choices": [{"message": {"content": "trends"}}]},
+    ]
+    for _ in range(3):
+        with pytest.raises(HTTPException) as error:
+            assistant.plan(state)
+        assert error.value.status_code == 503
+    assert assistant.plan(state) == {"engine": "Qwen", "intent": "trends"}

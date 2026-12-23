@@ -104,8 +104,11 @@ def plan(state: State):
             max_tokens=10,
             temperature=0,
         )
-        return {"engine": "Qwen", "intent": response["choices"][0]["message"]["content"].strip()}
-    except (ImportError, RuntimeError, ValueError, OSError) as exc:
+        label = response["choices"][0]["message"]["content"]
+        if not isinstance(label, str) or label.strip() not in choices:
+            raise ValueError("Unexpected query label")
+        return {"engine": "Qwen", "intent": label.strip()}
+    except (ImportError, RuntimeError, ValueError, OSError, KeyError, IndexError, TypeError) as exc:
         raise HTTPException(503, "Local assistant model unavailable.") from exc
     finally:
         lock.release()
