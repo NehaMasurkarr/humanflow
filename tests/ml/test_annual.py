@@ -16,6 +16,27 @@ def test_annual_release():
     trained = annual.train_annual()
     assert trained["summary"]["panel"] == release["summary"]["panel"]
     assert trained["countries"].keys() == release["countries"].keys()
+    expected = release["summary"]
+    summary = trained["summary"]
+    assert summary["target_year"] == summary["cutoff"] + 1
+    assert max(summary["validation_years"]) < min(summary["test_years"])
+    for field in ("target_year", "test_years", "validation_years", "features", "config", "flags"):
+        assert summary[field] == expected[field]
+    assert summary["selected"] == pytest.approx(expected["selected"])
+    for name, metrics in expected["metrics"].items():
+        assert summary["metrics"][name] == pytest.approx(metrics)
+        for year in expected["test_years"]:
+            assert summary["yearly"][str(year)][name] == pytest.approx(
+                expected["yearly"][str(year)][name]
+            )
+    for code, country in trained["countries"].items():
+        stored = release["countries"][code]
+        assert country["forecast"] == pytest.approx(stored["forecast"], abs=1)
+        assert [row["year"] for row in country["history"]] == expected["test_years"]
+        for row, original in zip(country["history"], stored["history"], strict=True):
+            assert row["prediction"] == pytest.approx(original["prediction"], abs=1)
+            for field in ("year", "actual", "flagged"):
+                assert row[field] == original[field]
     flags = 0
     threshold = release["summary"]["selected"]["threshold"]
     for country in release["countries"].values():
@@ -27,13 +48,11 @@ def test_annual_release():
     assert flags == release["summary"]["flags"]
     assert trained["summary"]["holdouts"] == 1085
     assert trained["summary"]["forecasts"] == 217
-    assert trained["summary"]["metrics"]["xgboost"]["mae"] == pytest.approx(
-        release["summary"]["metrics"]["xgboost"]["mae"], rel=0.01
-    )
     with TestClient(app) as client:
         country = client.get("/v1/ml/annual?iso3=IND").json()
         assert country["forecast"] == release["countries"]["IND"]["forecast"]
-        assert country["history"][-1]["year"] == 2024
+        assert country["history"][-1]["year"] == expected["cutoff"]
+        assert country["target_year"] == expected["target_year"]
         assert client.get("/v1/ml/annual?iso3=XXX").status_code == 404
         assert client.get("/v1/ml/annual?iso3=1").status_code == 422
 

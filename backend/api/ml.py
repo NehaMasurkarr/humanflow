@@ -205,7 +205,7 @@ def annual(iso3: Annotated[str, Query(pattern="^[A-Z]{3}$")]):
             iso3=iso3,
             **country,
             summary=results["summary"],
-            target_year=2025,
+            target_year=results["summary"]["target_year"],
             source="https://data.worldbank.org/indicator/SM.POP.NETM",
         )
     except (OSError, ValueError, KeyError) as exc:

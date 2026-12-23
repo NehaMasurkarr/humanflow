@@ -26,7 +26,7 @@ interface Annual {
     prediction: number
     flagged: boolean
   }[]
-  summary: { metrics: Record<string, Metric>; selected: { threshold: number } }
+  summary: { cutoff: number; test_years: number[]; metrics: Record<string, Metric>; selected: { threshold: number } }
   source: string
 }
 
@@ -73,7 +73,7 @@ function AnnualForecast({
             </strong>
           </p>
           <p>
-            Experimental XGBoost estimate using data through 2024. Positive
+            Historical XGBoost projection using data through {data.summary.cutoff}. Positive
             values indicate net immigration. No calibrated interval.
           </p>
           <details>
@@ -90,7 +90,7 @@ function AnnualForecast({
               {formatNumber(Math.round(data.summary.selected.threshold))}{' '}
               people. This global threshold favors large economies.
             </p>
-            <p>2020–2024 across economies · MAE / RMSE in people</p>
+            <p>{data.summary.test_years[0]}–{data.summary.test_years.at(-1)} across economies · MAE / RMSE in people</p>
             {Object.entries(data.summary.metrics).map(([name, m]) => (
               <p key={name}>
                 {name.replace('_', ' ')} · {formatNumber(Math.round(m.mae))} /{' '}
